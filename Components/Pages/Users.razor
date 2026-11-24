@@ -1,0 +1,118 @@
+﻿@page "/users"
+@rendermode InteractiveServer
+@inject LibraryService LibraryService
+
+<PageTitle>Users</PageTitle>
+
+<h1>Users</h1>
+
+<div class="mb-3">
+    <a href="/users/add" class="btn btn-primary">
+        Add User
+    </a>
+</div>
+
+@if (users.Count == 0)
+{
+    <p>No users found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in users)
+            {
+                <tr>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>
+                        <a href="/users/edit/@user.Id"
+                           class="btn btn-secondary btn-sm">
+                            Edit
+                        </a>
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => DeleteUser(user.Id)">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<hr />
+
+<section class="menu-section">
+    <header class="menu-section-header">
+        <h2>Borrowing</h2>
+    </header>
+
+    @if (borrowers.Count == 0)
+    {
+        <div class="menu-section-card" style="flex-basis: 100%;">
+            <p class="mb-0">No books are currently borrowed.</p>
+        </div>
+    }
+
+    @foreach (var (user, borrowed) in borrowers)
+    {
+        <div class="menu-section-card" style="flex-basis: 100%;">
+            <div class="row text-bold mb-2">
+                <div class="col fs-400">@user.Name</div>
+
+                <a href="/users/return/@user.Id"
+                   class="col-4 btn btn-secondary btn-sm">
+                    <i class="bi bi-box-arrow-in-left"></i>
+                    Return books
+                </a>
+            </div>
+
+            <ul class="mb-0">
+                @foreach (var book in borrowed)
+                {
+                    <li>
+                        @book.Title
+                        <span class="text-muted">
+                            (ISBN: @book.ISBN)
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</section>
+
+@code {
+    private List<User> users = new();
+
+    private List<KeyValuePair<User, List<Book>>> borrowers = new();
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        users = LibraryService.GetUsers().ToList();
+
+        borrowers = LibraryService.GetBorrowedBooks()
+            .Where(kv => kv.Value.Count > 0)
+            .ToList();
+    }
+
+    private void DeleteUser(int id)
+    {
+        LibraryService.DeleteUser(id);
+        LoadData();
+    }
+}

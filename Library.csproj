@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <!-- The test project is nested under this folder; do not compile its source or generated files here. -->
+  <ItemGroup>
+    <Compile Remove="Library.Tests/**/*.cs" />
+    <Content Remove="Library.Tests/**" />
+    <EmbeddedResource Remove="Library.Tests/**" />
+    <None Remove="Library.Tests/**" />
+  </ItemGroup>
+
+</Project>
